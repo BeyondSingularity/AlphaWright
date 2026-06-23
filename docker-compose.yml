@@ -1,0 +1,91 @@
+# Runtime-стек приложения: API, основная БД Postgres и nginx перед frontend/API.
+# Значения секретов ниже являются dev-значениями по умолчанию. Для реального
+# развертывания их нужно переопределять через переменные окружения.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: alphawright
+      POSTGRES_PASSWORD: alphawright
+      POSTGRES_DB: alphawright
+    # Стандартный порт Postgres на хосте. Внутри Compose backend обращается к той же
+    # БД как db:5432, поэтому URL отличаются только именем хоста.
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Создает отдельную тестовую БД при первой инициализации; используется тестами.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alphawright -d alphawright"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    # Образ именуется явно, чтобы cron мог использовать его без повторной сборки.
+    image: alphawright-backend
+    build:
+      context: .
+      # Сборка через сеть хоста: индекс пакетов T-Bank для SDK на некоторых машинах
+      # недоступен из стандартной Docker bridge-сети, но доступен через host.
+      # Это влияет только на сборку; runtime-сеть backend↔db не меняется.
+      network: host
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://alphawright:alphawright@db:5432/alphawright
+      # Настоящие секреты берутся из .env, который не хранится в git.
+      # Значения после :- — небезопасные dev-значения по умолчанию.
+      JWT_SECRET: ${JWT_SECRET:-dev-insecure-secret-change-me-in-production}
+      FERNET_KEY: ${FERNET_KEY:-6dZWn_FQ3z_1bRZtU5EkFBZoQegcE4KNGgWQgtwRsFI=}
+      # Опциональные LLM-функции: NL→DSL и AI-описания. Пустые значения отключают их.
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    # Сначала применяем миграции, затем запускаем API.
+    # Обработчики синхронные; uvicorn выполняет их в threadpool, поэтому несколько
+    # пользователей могут обслуживаться параллельно.
+    command: >
+      sh -c "uv run alembic upgrade head &&
+             uv run uvicorn backend.api.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+
+  # Запускает runner forward-тестов по расписанию торговым утром.
+  # Сервис использует тот же backend-образ и читает расписание из deploy/forward.crontab.
+  # Он обращается к БД напрямую, без API, поэтому ему нужны DATABASE_URL, FERNET_KEY
+  # для расшифровки пользовательских брокерских токенов и системный TINVEST_TOKEN
+  # для проверки торгового дня. Если TINVEST_TOKEN не задан, запуск штатно пропускается.
+  cron:
+    image: alphawright-backend
+    depends_on:
+      backend:
+        condition: service_started  # backend применяет миграции при запуске
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://alphawright:alphawright@db:5432/alphawright
+      # Должен совпадать с ключом backend, иначе сохраненные брокерские токены нельзя будет расшифровать.
+      FERNET_KEY: ${FERNET_KEY:-6dZWn_FQ3z_1bRZtU5EkFBZoQegcE4KNGgWQgtwRsFI=}
+      # Системный read-only токен для проверки торгового дня. Пустое значение -> пропуск.
+      TINVEST_TOKEN: ${TINVEST_TOKEN:-}
+      # Расписание интерпретируется по Москве, то есть по часам MOEX.
+      TZ: Europe/Moscow
+    command: ["supercronic", "/app/deploy/forward.crontab"]
+    restart: unless-stopped
+
+  # Отдает собранное frontend SPA и проксирует /api к backend.
+  # Образ собирает SPA через node, затем помещает статические файлы в nginx.
+  nginx:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,308 @@
+{
+  "app": {
+    "title": "AlphaWright"
+  },
+  "nav": {
+    "account": "Account",
+    "editor": "Editor",
+    "tests": "Tests",
+    "login": "Log in",
+    "logout": "Log out"
+  },
+  "tests": {
+    "backtest": "Backtest",
+    "replay": "Replay",
+    "forward": "Forward-test"
+  },
+  "backtest": {
+    "new": "New backtest",
+    "listError": "Couldn't load your backtests.",
+    "empty": "No backtests yet.",
+    "delete": "Delete backtest",
+    "deleteConfirm": {
+      "title": "Delete backtest",
+      "message": "Delete this backtest? This can't be undone.",
+      "confirm": "Delete"
+    },
+    "result": {
+      "error": "Couldn't load this backtest.",
+      "period": "Period"
+    },
+    "config": {
+      "title": "Configure a backtest",
+      "run": "Run backtest",
+      "advanced": "Advanced",
+      "costModel": "Cost model",
+      "proportional": "Proportional",
+      "sqrtImpact": "Square-root impact",
+      "impactCoef": "Impact coefficient",
+      "slippage": "Slippage rate",
+      "advWindow": "ADV window (days)"
+    }
+  },
+  "metrics": {
+    "total_return": "Total return",
+    "ann_return": "Annualized return",
+    "ann_volatility": "Annualized volatility",
+    "sharpe": "Sharpe",
+    "max_drawdown": "Max drawdown",
+    "avg_turnover": "Avg turnover",
+    "total_cost": "Total cost"
+  },
+  "metricsHelp": {
+    "total_return": "Total profit over the whole period.",
+    "ann_return": "Profit scaled to a yearly rate.",
+    "ann_volatility": "How much returns swing, yearly — higher means bumpier.",
+    "sharpe": "Return per unit of risk. Higher is better; around 1 is good.",
+    "max_drawdown": "The worst peak-to-bottom drop along the way.",
+    "avg_turnover": "How much of the book it trades on an average day.",
+    "total_cost": "Total trading cost over the period, as a share of capital."
+  },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "noAccount": "No account yet?",
+      "registerLink": "Create one"
+    },
+    "register": {
+      "title": "Create account",
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "closed": "Registration is closed on this server.",
+      "closedHint": "Ask the operator for an account.",
+      "success": "Account created — you can log in now."
+    }
+  },
+  "account": {
+    "title": "Account",
+    "username": "Username",
+    "email": "Email",
+    "token": {
+      "label": "Token",
+      "placeholder": "Paste your T-Invest API token",
+      "isSet": "Set",
+      "notSet": "Not set",
+      "submit": "Save token",
+      "saved": "Token saved."
+    },
+    "tinvest": {
+      "title": "T-Invest market-data token",
+      "description": "Needed to run backtests. Stored encrypted, used only to fetch market data."
+    },
+    "sandbox": {
+      "title": "T-Invest sandbox token",
+      "description": "Needed for live forward-tests, which place orders on a sandbox account. Stored encrypted."
+    },
+    "plugins": {
+      "title": "Alpha plugins",
+      "description": "User plugin upload for alphas will appear here.",
+      "upload": "Upload plugin",
+      "comingSoon": "Plugin upload is still in development."
+    }
+  },
+  "workbench": {
+    "library": {
+      "templates": "Templates",
+      "myAlphas": "My alphas"
+    },
+    "inspector": {
+      "title": "Details",
+      "empty": "Open a template on the left, or start a new alpha.",
+      "name": "Name",
+      "description": "Description",
+      "templateHint": "A starter template. Edit the formula to make it your own.",
+      "ghostLabel": "Template description:",
+      "unsaved": "Unsaved",
+      "updated": "Updated",
+      "new": "New",
+      "save": "Save",
+      "saveAsAlpha": "Save as my alpha",
+      "delete": "Delete",
+      "nameRequired": "Give your alpha a name first.",
+      "fixFormula": "Fix the formula first.",
+      "saveFailed": "Couldn't save. Try again."
+    },
+    "guard": {
+      "title": "Unsaved changes",
+      "message": "You have unsaved changes.",
+      "messageUnsavableName": "You have unsaved changes that <strong>can't be saved</strong>: the alpha has no name. Discard them?",
+      "messageUnsavableFormula": "You have unsaved changes that <strong>can't be saved</strong>: the formula is invalid. Discard them?",
+      "cancel": "Cancel",
+      "discard": "Discard",
+      "save": "Save"
+    }
+  },
+  "alphas": {
+    "error": "Couldn't load your alphas.",
+    "empty": "No saved alphas yet — open a template or write one, then save.",
+    "delete": "Delete alpha"
+  },
+  "charts": {
+    "equity": "Equity (cumulative return)",
+    "drawdown": "Drawdown",
+    "cost": "Trading cost per day",
+    "prev": "Previous chart",
+    "next": "Next chart",
+    "holdings": "Holdings over time",
+    "holdingsHint": "Rows are instruments, columns are days; color intensity is position size.",
+    "long": "Long",
+    "short": "Short",
+    "holdingsEmpty": "No positions to show."
+  },
+  "rung": {
+    "backtest": {
+      "label": "Backtest",
+      "caveat": "Idealized weights, close-to-close. Ignores lots, cash, and real fill prices."
+    },
+    "replay": {
+      "label": "Replay",
+      "caveat": "Discrete lots & cash on past data, filled at the real 10:05 price. Fills are our model; the broker isn't in the loop."
+    },
+    "forward": {
+      "label": "Live forward-test",
+      "caveat": "Real sandbox fills, going forward. Short window."
+    }
+  },
+  "config": {
+    "alpha": "Alpha",
+    "universe": "Universe",
+    "customUniverse": "Custom universe",
+    "customUniverseHint": "Space- or comma-separated tickers; overrides the preset above.",
+    "start": "Start",
+    "end": "End",
+    "dateError": "Start must be on or before end.",
+    "endFutureError": "End must be before today.",
+    "aggressiveness": "Aggressiveness",
+    "cap": "Position cap",
+    "capital": "Capital",
+    "tariff": "Commission tariff",
+    "investor": "Investor (0.30%)",
+    "trader": "Trader (0.05%)",
+    "premium": "Premium (0.04%)",
+    "runError": "Couldn't run.",
+    "noAlphas": "Save an alpha first — then you can test it.",
+    "needAlpha": "Choose an alpha.",
+    "needToken": "Set your T-Invest token in account.",
+    "needTokens": "Set your T-Invest and sandbox tokens in account.",
+    "noToken": {
+      "title": "T-Invest token needed",
+      "message": "To run a test, set your T-Invest token in account settings.",
+      "messageSandbox": "To run a forward-test, set your T-Invest and sandbox tokens in account settings.",
+      "neverMind": "Not now",
+      "setIt": "Set it"
+    }
+  },
+  "replay": {
+    "new": "New replay",
+    "empty": "Your replays will appear here.",
+    "listError": "Couldn't load your replays.",
+    "delete": "Delete replay",
+    "notWarmed": "No position was ever opened — the replay cache may not cover this window.",
+    "config": {
+      "title": "Configure a replay",
+      "run": "Run replay"
+    },
+    "result": {
+      "period": "Period",
+      "error": "Couldn't load the replay."
+    },
+    "deleteConfirm": {
+      "title": "Delete replay",
+      "message": "Delete this replay? This can't be undone.",
+      "confirm": "Delete"
+    }
+  },
+  "forward": {
+    "new": "New forward-test",
+    "empty": "Your forward-tests will appear here.",
+    "listError": "Couldn't load your forward-tests.",
+    "start": "Start forward-test",
+    "running": "Running",
+    "paused": "Paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "delete": "Delete forward-test",
+    "lastExecution": "Last execution",
+    "created": "Started",
+    "value": "Current value",
+    "awaiting": "Awaiting the first execution.",
+    "awaitingShort": "not yet executed",
+    "noHoldings": "No open positions.",
+    "config": {
+      "title": "Start a forward-test"
+    },
+    "result": {
+      "error": "Couldn't load the forward-test."
+    },
+    "holdings": {
+      "title": "Current holdings",
+      "lots_one": "{{count}} lot",
+      "lots_other": "{{count}} lots"
+    },
+    "deleteConfirm": {
+      "title": "Delete forward-test",
+      "message": "Delete this forward-test? This closes its sandbox account and can't be undone.",
+      "confirm": "Delete"
+    }
+  },
+  "summary": {
+    "title": "Summary",
+    "ai": "AI",
+    "generate": "Explain",
+    "regenerate": "Regenerate",
+    "changedHint": "Save the formula change to update the summary.",
+    "error": "Couldn't generate the summary."
+  },
+  "deleteConfirm": {
+    "title": "Delete alpha",
+    "message": "Delete this alpha? This can't be undone.",
+    "confirm": "Delete"
+  },
+  "catalog": {
+    "error": "Couldn't load the templates.",
+    "category": {
+      "momentum": "Momentum",
+      "mean_reversion": "Mean reversion",
+      "trend": "Trend",
+      "volatility": "Volatility",
+      "volume": "Volume"
+    }
+  },
+  "editor": {
+    "title": "Formula editor",
+    "subtitle": "Write an alpha formula. It's validated as you type — errors are caught before any run, with the position underlined.",
+    "status": {
+      "empty": "Type a formula to validate it.",
+      "valid": "Valid",
+      "invalid": "Invalid"
+    },
+    "nl": {
+      "title": "Describe it in words",
+      "hint": "Type what you want in plain language; the AI returns a validated formula.",
+      "placeholder": "e.g. buy stocks that rose the most over the last 5 days",
+      "translate": "Translate"
+    },
+    "preview": {
+      "title": "Preview on sample data",
+      "hint": "Runs the formula on a small fixed synthetic sample — to see what it computes, not to measure profit. No broker token needed.",
+      "run": "Preview",
+      "signal": "Signal",
+      "sectors": "Sample sectors:"
+    },
+    "runBacktest": "Run backtest",
+    "runReplay": "Run replay",
+    "startForward": "Start forward-test",
+    "runHint": "Save the alpha to test it."
+  },
+  "common": {
+    "loading": "Loading…",
+    "toggleTheme": "Toggle light/dark"
+  }
+}

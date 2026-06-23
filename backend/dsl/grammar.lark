@@ -1,0 +1,69 @@
+// Грамматика DSL для альф — контекстно-свободная грамматика (КС-грамматика),
+// разбираемая Earley-парсером Lark. Является строгим надмножеством нотации из
+// «101 Formulaic Alphas» Какушадзе: степень `^`, логические `||`/`&&`, тернарный
+// оператор `?:` (без препроцессинга строк), параметризованное `advN`, точечная
+// запись `IndClass.<level>`, дробные числа с ведущей и завершающей точкой,
+// а также нечувствительность имён к регистру.
+//
+// Приоритет операций задаётся послойной структурой, от самого слабого: тернарный
+// < || < && < сравнение < +/- < */ < унарный ± < ^ (правоассоциативный) < атом.
+// Префикс правила `?` встраивает правила с единственным потомком, благодаря чему
+// итоговое дерево остаётся близким к АСД.
+
+start: expr
+
+?expr: ternary
+
+?ternary: or_expr "?" expr ":" expr    -> ternary
+        | or_expr
+
+?or_expr: or_expr OROP and_expr        -> logical
+        | and_expr
+
+?and_expr: and_expr ANDOP comp         -> logical
+         | comp
+
+?comp: add COMPOP add                  -> compare
+     | add
+
+?add: add ADDOP mul                    -> binop
+    | mul
+
+?mul: mul MULOP unary                  -> binop
+    | unary
+
+?unary: ADDOP unary                    -> unaryop
+      | power
+
+?power: atom POWOP power               -> binop
+      | atom
+
+?atom: NUMBER                          -> number
+     | "(" expr ")"
+     | ADV                             -> adv
+     | INDCLASS_REF                    -> indclass
+     | NAME "(" arglist ")"            -> funccall
+     | QUALNAME "(" arglist ")"        -> qualcall
+     | NAME                            -> input
+     | QUALNAME                        -> qualinput
+
+arglist: expr ("," expr)*
+
+OROP: "||"
+ANDOP: "&&"
+COMPOP: "<=" | ">=" | "==" | "!=" | "<" | ">"
+ADDOP: "+" | "-"
+MULOP: "*" | "/"
+POWOP: "^"
+
+NUMBER: /\d+\.\d*|\.\d+|\d+/
+ADV.2: /adv\d+/i
+INDCLASS_REF.2: /indclass\.(sector|industry|subindustry)/i
+// Ссылка на плагин с пространством имён: owner::lib::member или сокращение
+// lib::member. Приоритет выше, чем у NAME, чтобы `lib::op` лексировалось целиком;
+// число сегментов проверяется при понижении (допустимы только 2 или 3 сегмента).
+QUALNAME.2: /[a-zA-Z_]\w*(::[a-zA-Z_]\w*)+/
+NAME: /[a-zA-Z_]\w*/
+
+%import common.WS
+%ignore WS
