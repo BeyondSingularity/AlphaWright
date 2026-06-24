@@ -5,6 +5,7 @@
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: alphawright
       POSTGRES_PASSWORD: alphawright
@@ -26,6 +27,7 @@ services:
   backend:
     # Образ именуется явно, чтобы cron мог использовать его без повторной сборки.
     image: alphawright-backend
+    restart: unless-stopped
     build:
       context: .
       # Сборка через сеть хоста: индекс пакетов T-Bank для SDK на некоторых машинах
@@ -79,6 +81,7 @@ services:
   # Отдает собранное frontend SPA и проксирует /api к backend.
   # Образ собирает SPA через node, затем помещает статические файлы в nginx.
   nginx:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: frontend/Dockerfile
